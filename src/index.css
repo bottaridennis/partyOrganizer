@@ -147,7 +147,11 @@
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
+    overflow-wrap: break-word;
   }
+  /* Grid items default to min-width:auto, so one long word or a nowrap row
+     can stretch a single-column grid past the viewport on phones. */
+  .grid > * { min-width: 0; }
   h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.02em; }
   :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
   input, select, textarea, button { font: inherit; }

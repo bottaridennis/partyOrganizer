@@ -65,8 +65,8 @@ export function ShoppingList() {
           action={<Button variant="secondary" icon={Plus} onClick={() => openProductForm()}>Aggiungi prodotto</Button>}
         />
       ) : (
-        <div className="grid lg:grid-cols-[1fr_280px] gap-6 items-start">
-          <div className="space-y-6">
+        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_280px] gap-6 items-start">
+          <div className="space-y-6 min-w-0">
             {groups.map(([group, list]) => (
               <section key={group}>
                 <h2 className="text-sm font-bold uppercase tracking-[0.1em] text-ink-3 mb-2 px-1">{group}</h2>
@@ -74,7 +74,7 @@ export function ShoppingList() {
                   {list.map(({ product: p, reason, qty }) => {
                     const done = checked.has(p.id!);
                     return (
-                      <div key={p.id} className="flex items-center gap-3 p-3 sm:p-4">
+                      <div key={p.id} className="flex items-center gap-2.5 sm:gap-3 p-3 sm:p-4">
                         <button
                           onClick={() => toggle(p.id!)}
                           aria-pressed={done}
@@ -83,13 +83,16 @@ export function ShoppingList() {
                         >
                           {done && <Check className="w-4 h-4" strokeWidth={3} />}
                         </button>
-                        <ProductThumb src={p.imageUrl} drink={isDrink(p)} size={44} />
+                        <ProductThumb src={p.imageUrl} drink={isDrink(p)} size={44} className="hidden min-[400px]:grid" />
                         <div className={cn('flex-1 min-w-0', done && 'opacity-50 line-through')}>
                           <p className="font-semibold truncate">{p.name}</p>
-                          <p className="text-sm text-ink-3">Ne restano {p.quantity}{p.minQuantity ? ` · soglia ${p.minQuantity}` : ''}</p>
+                          <p className="text-sm text-ink-3 truncate">
+                            <span className="sm:hidden font-bold text-ink">Prendine {qty} · </span>
+                            Ne restano {p.quantity}<span className="hidden sm:inline">{p.minQuantity ? ` · soglia ${p.minQuantity}` : ''}</span>
+                          </p>
                         </div>
                         <Badge tone={reason === 'Sta finendo' ? 'warn' : 'danger'} className="hidden sm:inline-flex">{reason}</Badge>
-                        <span className="font-display text-lg font-extrabold tabular w-12 text-right">×{qty}</span>
+                        <span className="hidden sm:block font-display text-lg font-extrabold tabular w-12 text-right">×{qty}</span>
                         <Button size="sm" variant={done ? 'primary' : 'secondary'} onClick={() => openMovement(p, 'return')}>
                           {done ? 'Rifornisci' : 'Comprato'}
                         </Button>

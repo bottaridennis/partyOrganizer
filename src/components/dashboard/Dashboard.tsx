@@ -56,14 +56,14 @@ export function Dashboard() {
         <div className="absolute -right-20 -top-24 w-80 h-80 rounded-full bg-[#6d3df5] blur-[90px] opacity-70" />
         <div className="absolute right-24 -bottom-28 w-64 h-64 rounded-full bg-[#ff6a3d] blur-[90px] opacity-50" />
         <div className="relative flex flex-col md:flex-row md:items-end justify-between gap-6">
-          <div>
+          <div className="min-w-0">
             <p className="text-white/70 font-medium">{greeting}{first && `, ${first}`} 👋</p>
-            <h1 className="text-3xl sm:text-4xl font-extrabold mt-1 text-white">{party.name}</h1>
+            <h1 className="text-3xl sm:text-4xl font-extrabold mt-1 text-white break-words">{party.name}</h1>
             <p className="text-white/70 mt-2">
               {products.length} prodotti · {participants.length} partecipanti · {formatEuro(s.spend)} spesi
             </p>
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Button variant="accent" icon={Plus} onClick={() => openProductForm()}>Aggiungi prodotto</Button>
             <Button className="bg-white/12 text-white border border-white/20 hover:bg-white/20 shadow-none" icon={Package} onClick={() => navigate('dispensa')}>Dispensa</Button>
           </div>
@@ -105,7 +105,7 @@ export function Dashboard() {
       ) : (
         <>
           <section className="grid lg:grid-cols-5 gap-4">
-            <Card className="p-5 lg:col-span-2">
+            <Card className="p-4 sm:p-5 lg:col-span-2">
               <SectionTitle>Cosa c'è in dispensa</SectionTitle>
               <Mix food={s.food} soft={s.soft} alcoholic={s.alcoholic} />
               {s.categories.length > 0 && (
@@ -136,7 +136,7 @@ export function Dashboard() {
               )}
             </Card>
 
-            <Card className="p-5 lg:col-span-3">
+            <Card className="p-4 sm:p-5 lg:col-span-3">
               <SectionTitle action={<Button size="sm" variant="ghost" onClick={() => navigate('contributi')}>Dettagli <ArrowRight className="w-4 h-4" /></Button>}>Chi ha speso di più</SectionTitle>
               {s.owners.length === 0 ? (
                 <p className="text-sm text-ink-3 py-10 text-center">Inserisci i prezzi dei prodotti per vedere le spese.</p>
@@ -145,7 +145,7 @@ export function Dashboard() {
                   <ResponsiveContainer>
                     <BarChart data={s.owners} layout="vertical" margin={{ left: 8, right: 16 }}>
                       <XAxis type="number" hide />
-                      <YAxis type="category" dataKey="name" width={90} axisLine={false} tickLine={false} tick={{ fill: 'var(--ink-2)', fontSize: 13 }} />
+                      <YAxis type="category" dataKey="name" width={80} axisLine={false} tickLine={false} tick={{ fill: 'var(--ink-2)', fontSize: 13 }} />
                       <Tooltip {...tooltipStyle} cursor={{ fill: 'var(--surface-2)' }} formatter={(v: number) => [formatEuro(v), 'Spesa']} />
                       <Bar dataKey="spesa" radius={[0, 8, 8, 0]} barSize={22}>
                         {s.owners.map((_, i) => <Cell key={i} fill={i === 0 ? 'var(--brand)' : 'color-mix(in srgb, var(--brand) 45%, var(--surface-3))'} />)}
@@ -158,7 +158,7 @@ export function Dashboard() {
           </section>
 
           <section className="grid lg:grid-cols-2 gap-4">
-            <Card className="p-5">
+            <Card className="p-4 sm:p-5">
               <SectionTitle action={<Button size="sm" variant="ghost" onClick={() => navigate('spesa')}>Lista <ArrowRight className="w-4 h-4" /></Button>}>Sta finendo</SectionTitle>
               {s.low.length === 0 ? (
                 <p className="text-sm text-ink-3 py-6 text-center">Scorte a posto 🎉</p>
@@ -167,15 +167,17 @@ export function Dashboard() {
                   {s.low.slice(0, 5).map(p => (
                     <li key={p.id} className="flex items-center gap-3 py-1.5">
                       <ProductThumb src={p.imageUrl} drink={isDrink(p)} size={38} className="rounded-xl" />
-                      <span className="flex-1 min-w-0 font-semibold truncate">{p.name}</span>
-                      <span className={cn('text-sm font-bold tabular', p.quantity === 0 ? 'text-danger' : 'text-warn')}>{p.quantity} pz</span>
+                      <span className="flex-1 min-w-0">
+                        <span className="block font-semibold truncate">{p.name}</span>
+                        <span className={cn('block text-xs font-bold tabular', p.quantity === 0 ? 'text-danger' : 'text-warn')}>{p.quantity === 0 ? 'Finito' : `Ne restano ${p.quantity}`}</span>
+                      </span>
                       <Button size="sm" variant="secondary" onClick={() => openMovement(p, 'return')}>Rifornisci</Button>
                     </li>
                   ))}
                 </ul>
               )}
             </Card>
-            <Card className="p-5">
+            <Card className="p-4 sm:p-5">
               <SectionTitle icon={History} action={<Button size="sm" variant="ghost" onClick={() => navigate('movimenti')}>Tutti <ArrowRight className="w-4 h-4" /></Button>}>Ultimi movimenti</SectionTitle>
               {logs.length === 0 ? (
                 <p className="text-sm text-ink-3 py-6 text-center">Nessun movimento ancora.</p>
@@ -206,8 +208,8 @@ function Kpi({ icon: Icon, label, value, tone }: { icon: typeof Package; label: 
       <span className={cn('w-9 h-9 rounded-xl grid place-items-center mb-3', tone === 'warn' ? 'bg-warn-soft text-warn-soft-ink' : 'bg-brand-soft text-brand-soft-ink')}>
         <Icon className="w-[18px] h-[18px]" />
       </span>
-      <p className="font-display text-2xl sm:text-[28px] font-extrabold tabular leading-none">{value}</p>
-      <p className="text-sm text-ink-2 mt-1.5">{label}</p>
+      <p className="font-display text-[22px] sm:text-[28px] font-extrabold tabular leading-none truncate">{value}</p>
+      <p className="text-sm text-ink-2 mt-1.5 leading-snug">{label}</p>
     </Card>
   );
 }

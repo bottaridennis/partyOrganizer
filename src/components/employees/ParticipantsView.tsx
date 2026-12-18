@@ -52,7 +52,7 @@ export function ParticipantsView() {
         </div>
       </div>
       {groups.length > 0 && (
-        <div className="flex gap-2 overflow-x-auto no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0 mb-5">
+        <div className="flex flex-wrap gap-2 mb-5">
           <Chip active={group === 'all'} onClick={() => setGroup('all')}>Tutti</Chip>
           {groups.map(g => <Chip key={g} active={group === g} onClick={() => setGroup(g)}>{g}</Chip>)}
         </div>
