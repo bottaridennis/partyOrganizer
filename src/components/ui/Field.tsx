@@ -3,7 +3,7 @@ import { ChevronDown, Minus, Plus, type LucideIcon } from 'lucide-react';
 import { cn } from '../../lib/utils';
 
 const control =
-  'w-full h-11 rounded-xl bg-surface border border-line text-ink placeholder:text-ink-3 px-3.5 text-[15px] outline-none transition-all hover:border-line-strong focus:border-brand focus:ring-4 focus:ring-brand/15 disabled:opacity-60 disabled:bg-surface-2';
+  'w-full h-11 rounded-xl bg-surface border border-line text-ink placeholder:text-ink-3 px-3.5 text-base sm:text-[15px] outline-none transition-all hover:border-line-strong focus:border-brand focus:ring-4 focus:ring-brand/15 disabled:opacity-60 disabled:bg-surface-2';
 
 export function Field({
   label,
