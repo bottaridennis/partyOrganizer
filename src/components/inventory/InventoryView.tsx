@@ -140,7 +140,7 @@ export function InventoryView({ ownerFilter }: { ownerFilter?: string }) {
         </div>
       )}
 
-      <div className="flex gap-2 overflow-x-auto no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0 pb-1 mb-5">
+      <div className="flex flex-wrap gap-2 mb-5">
         <Chip active={quick === 'all'} onClick={() => setQuick('all')}>Tutto</Chip>
         <Chip active={quick === 'food'} onClick={() => setQuick('food')}>🍕 Cibo</Chip>
         <Chip active={quick === 'drink'} onClick={() => setQuick('drink')}>🥤 Bevande</Chip>
@@ -151,7 +151,7 @@ export function InventoryView({ ownerFilter }: { ownerFilter?: string }) {
 
       {ownerLabel && (
         <div className="flex items-center justify-between gap-3 mb-5 p-3 pl-4 rounded-2xl bg-brand-soft text-brand-soft-ink">
-          <p className="text-sm">Stai vedendo cosa porta <strong>{ownerLabel}</strong></p>
+          <p className="text-sm min-w-0">Stai vedendo cosa porta <strong>{ownerLabel}</strong></p>
           <Button size="sm" variant="ghost" icon={X} onClick={() => { setOwner('all'); if (ownerFilter) navigate('dispensa'); }}>Rimuovi</Button>
         </div>
       )}

@@ -63,11 +63,11 @@ export function PartySettings() {
           </form>
 
           <div className="mt-6 p-4 rounded-2xl bg-surface-2 flex flex-col sm:flex-row sm:items-center gap-4">
-            <div className="flex-1">
+            <div className="flex-1 min-w-0">
               <p className="text-sm text-ink-2">Codice invito</p>
               <p className="font-display text-3xl font-extrabold tracking-[0.2em] tabular">{party.inviteCode}</p>
             </div>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               <Button variant="secondary" icon={copied ? Check : Copy} onClick={copyLink}>{copied ? 'Copiato' : 'Copia link'}</Button>
               {isOwner && <Button variant="ghost" icon={RefreshCw} onClick={() => setConfirm('regen')}>Nuovo codice</Button>}
             </div>
@@ -79,12 +79,13 @@ export function PartySettings() {
           <p className="text-sm text-ink-2 mb-4">{isOwner ? 'Scegli chi può organizzare e rimuovi chi non partecipa più.' : 'Solo chi ha creato la festa può cambiare i permessi.'}</p>
           <ul className="divide-y divide-line -mx-1">
             {members.map(m => (
-              <li key={m.uid} className="flex items-center gap-3 py-3 px-1">
+              <li key={m.uid} className="flex flex-wrap sm:flex-nowrap items-center gap-x-3 gap-y-2 py-3 px-1">
                 <Avatar name={m.name} src={m.imageUrl} size={40} />
                 <div className="flex-1 min-w-0">
                   <p className="font-semibold truncate">{m.name}{m.uid === user.uid && <span className="text-ink-3 font-normal"> (tu)</span>}</p>
                   <p className="text-xs text-ink-3 truncate">{m.email}</p>
                 </div>
+                <div className="flex items-center gap-2 w-full sm:w-auto pl-[52px] sm:pl-0 empty:hidden">
                 {m.status === 'pending' && <Badge tone="warn">In attesa</Badge>}
                 {m.role === 'owner' ? (
                   <Badge tone="brand" icon={Crown}>Creatore</Badge>
@@ -92,7 +93,8 @@ export function PartySettings() {
                   <>
                     <Select
                       aria-label={`Permessi di ${m.name}`}
-                      className="h-9 text-sm w-40"
+                      className="h-9 text-sm"
+                      wrapperClassName="flex-1 sm:flex-none sm:w-44"
                       value={m.role}
                       onChange={e => toast.run(() => partyActions.setMemberRole(party.id!, m.uid, e.target.value as 'organizer' | 'participant'), 'Permessi aggiornati')}
                     >
@@ -104,6 +106,7 @@ export function PartySettings() {
                 ) : (
                   <Badge tone={m.role === 'organizer' ? 'brand' : 'neutral'}>{m.role === 'organizer' ? 'Organizzatore' : 'Partecipante'}</Badge>
                 )}
+                </div>
               </li>
             ))}
           </ul>

@@ -40,7 +40,7 @@ export function AuditLogsView() {
       <div className="mb-3">
         <Input icon={Search} type="search" placeholder="Cerca per persona o elemento…" value={search} onChange={e => setSearch(e.target.value)} aria-label="Cerca nel registro" />
       </div>
-      <div className="flex gap-2 overflow-x-auto no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0 mb-5">
+      <div className="flex flex-wrap gap-2 mb-5">
         <Chip active={action === 'all'} onClick={() => setAction('all')}>Tutto</Chip>
         {(Object.keys(ACTIONS) as AuditLog['action'][]).filter(a => a !== 'auth').map(a => (
           <Chip key={a} active={action === a} onClick={() => setAction(a)}>{ACTIONS[a].label}</Chip>

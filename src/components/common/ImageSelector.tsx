@@ -9,7 +9,7 @@ export function ImageSelector({ images, selected, onSelect, round }: { images: s
 
   return (
     <div className="space-y-3">
-      <div className="flex gap-2 overflow-x-auto no-scrollbar -mx-1 px-1 py-1">
+      <div className="flex flex-wrap gap-2.5 p-1">
         <Option active={!selected} round={round} onClick={() => onSelect('')} label="Nessuna immagine">
           <ImageOff className="w-5 h-5 text-ink-3" />
         </Option>

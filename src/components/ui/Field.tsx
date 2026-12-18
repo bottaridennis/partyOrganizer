@@ -52,9 +52,9 @@ export function Textarea({ className, ...rest }: React.TextareaHTMLAttributes<HT
   return <textarea className={cn(control, 'h-auto min-h-24 py-3 resize-y', className)} {...rest} />;
 }
 
-export function Select({ icon: Icon, className, children, ...rest }: React.SelectHTMLAttributes<HTMLSelectElement> & { icon?: LucideIcon }) {
+export function Select({ icon: Icon, className, wrapperClassName, children, ...rest }: React.SelectHTMLAttributes<HTMLSelectElement> & { icon?: LucideIcon; wrapperClassName?: string }) {
   return (
-    <div className="relative">
+    <div className={cn('relative min-w-0', wrapperClassName)}>
       {Icon && <Icon className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-3 pointer-events-none" />}
       <select className={cn(control, 'appearance-none pr-10 cursor-pointer', Icon && 'pl-10', className)} {...rest}>
         {children}
@@ -112,13 +112,13 @@ export function Segmented<T extends string>({
             aria-checked={active}
             onClick={() => onChange(o.value)}
             className={cn(
-              'flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg font-semibold transition-all whitespace-nowrap',
+              'flex-1 min-w-0 inline-flex items-center justify-center gap-1.5 rounded-lg font-semibold transition-all whitespace-nowrap',
               size === 'sm' ? 'h-8 px-2.5 text-xs' : 'h-9 px-3.5 text-sm',
               active ? cn('bg-surface shadow-[var(--shadow-card)]', tone) : 'text-ink-3 hover:text-ink'
             )}
           >
-            {o.icon && <o.icon className="w-4 h-4" />}
-            {o.label}
+            {o.icon && <o.icon className="w-4 h-4 shrink-0" />}
+            <span className="truncate">{o.label}</span>
           </button>
         );
       })}
@@ -156,7 +156,7 @@ export function Chip({ active, onClick, children, icon: Icon }: { active?: boole
       onClick={onClick}
       aria-pressed={active}
       className={cn(
-        'inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full text-sm font-semibold border transition-all whitespace-nowrap',
+        'inline-flex items-center gap-1.5 h-8 px-3 sm:h-9 sm:px-3.5 rounded-full text-[13px] sm:text-sm font-semibold border transition-all whitespace-nowrap',
         active ? 'bg-ink text-bg border-ink' : 'bg-surface text-ink-2 border-line hover:border-line-strong hover:text-ink'
       )}
     >
