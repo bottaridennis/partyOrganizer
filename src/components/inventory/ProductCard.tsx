@@ -1,6 +1,7 @@
 import { AlertTriangle, ArrowLeftRight, CalendarClock, MoreHorizontal, Pencil, Trash2, Wine } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Badge, Meter, ProductThumb } from '../ui/misc';
+import { Bottle, TONE_TEXT, fillLabel, fillTone } from '../ui/Bottle';
 import { cn, expiryState, formatDate, formatEuro, isAlcoholic, isDrink, isLowStock } from '../../lib/utils';
 import type { Product } from '../../types';
 
@@ -13,6 +14,8 @@ export interface ProductCardProps {
   /** True when the user moves stock directly instead of filing a request. */
   direct: boolean;
   onMove: () => void;
+  /** Opens the quick fill-level sheet (drinks only). */
+  onFill: () => void;
   onEdit: () => void;
   onDelete: () => void;
 }
@@ -64,8 +67,10 @@ function ActionsMenu({ onEdit, onDelete, canDelete }: { onEdit: () => void; onDe
   );
 }
 
-export function ProductCard({ product, ownerName, viewMode, canManage, canDelete, direct, onMove, onEdit, onDelete }: ProductCardProps) {
+export function ProductCard({ product, ownerName, viewMode, canManage, canDelete, direct, onMove, onFill, onEdit, onDelete }: ProductCardProps) {
   const drink = isDrink(product);
+  const showFill = drink && product.quantity > 0;
+  const fill = product.fillLevel ?? 100;
   const low = isLowStock(product);
   const total = (product.initialQuantity ?? product.quantity) || 0;
   const stockPct = total > 0 ? (product.quantity / total) * 100 : 0;
@@ -74,7 +79,7 @@ export function ProductCard({ product, ownerName, viewMode, canManage, canDelete
   if (viewMode === 'list') {
     return (
       <div className={cn('group flex items-center gap-3 sm:gap-4 p-3 pr-2 rounded-2xl bg-surface border border-line hover:border-line-strong transition-colors', product.quantity === 0 && 'opacity-75')}>
-        <ProductThumb src={product.imageUrl} drink={drink} size={52} />
+        <ProductThumb src={product.imageUrl} drink={drink} size={52} className={cn(showFill && 'hidden sm:grid')} />
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 min-w-0">
             <p className="font-bold truncate">{product.name}</p>
@@ -85,11 +90,17 @@ export function ProductCard({ product, ownerName, viewMode, canManage, canDelete
         <div className="hidden md:block w-28 text-right">
           {product.price > 0 && <p className="text-sm font-semibold tabular">{formatEuro(product.price)}<span className="text-ink-3 font-normal">/pz</span></p>}
         </div>
-        <div className="w-16 text-right">
+        {showFill && (
+          <button onClick={onFill} aria-label={`Livello di ${product.name}: ${fill}%. Aggiorna`} className="flex items-center gap-1.5 h-12 pl-1.5 pr-2 rounded-xl bg-surface-2 hover:bg-surface-3 shrink-0">
+            <Bottle level={fill} height={34} />
+            <span className={cn('font-display text-base font-extrabold tabular', TONE_TEXT[fillTone(fill)])}>{fill}%</span>
+          </button>
+        )}
+        <div className="w-12 sm:w-16 text-right shrink-0">
           <p className={cn('font-display text-xl font-extrabold tabular', tone === 'danger' ? 'text-danger' : tone === 'warn' ? 'text-warn' : 'text-ink')}>{product.quantity}</p>
           <p className="text-[11px] text-ink-3 -mt-0.5">pz</p>
         </div>
-        <button onClick={onMove} aria-label={`Movimento ${product.name}`} className="w-10 h-10 grid place-items-center rounded-xl bg-brand-soft text-brand-soft-ink hover:brightness-95">
+        <button onClick={onMove} aria-label={`Movimento ${product.name}`} className="w-10 h-10 shrink-0 grid place-items-center rounded-xl bg-brand-soft text-brand-soft-ink hover:brightness-95">
           <ArrowLeftRight className="w-[18px] h-[18px]" />
         </button>
         {canManage ? <ActionsMenu onEdit={onEdit} onDelete={onDelete} canDelete={canDelete} /> : <span className="w-9" />}
@@ -125,8 +136,22 @@ export function ProductCard({ product, ownerName, viewMode, canManage, canDelete
           {product.price > 0 && <p className="text-sm text-ink-2 tabular">{formatEuro(product.price)}/pz</p>}
         </div>
         <Meter value={stockPct} tone={tone} />
-        {drink && (product.fillLevel ?? 100) < 100 && product.quantity > 0 && (
-          <p className="text-xs text-ink-3 mt-2">Bottiglia aperta al {product.fillLevel}%</p>
+        {showFill && (
+          <button
+            onClick={onFill}
+            className="mt-3 w-full flex items-center gap-3 p-2.5 pr-3 rounded-2xl bg-surface-2 hover:bg-surface-3 text-left transition-colors"
+            aria-label={`Livello di ${product.name}: ${fill}%. Aggiorna`}
+          >
+            <Bottle level={fill} height={48} />
+            <span className="flex-1 min-w-0">
+              <span className="block text-xs font-semibold text-ink-3">{fill >= 100 ? 'Bottiglia' : 'Bottiglia aperta'}</span>
+              <span className="flex items-baseline gap-2">
+                <span className={cn('font-display text-[26px] font-extrabold tabular leading-tight', TONE_TEXT[fillTone(fill)])}>{fill}%</span>
+                <span className="text-sm font-semibold text-ink-2 truncate">{fillLabel(fill)}</span>
+              </span>
+            </span>
+            <span className="text-sm font-bold text-brand shrink-0">Aggiorna</span>
+          </button>
         )}
         {product.allergens && <p className="text-xs text-warn-soft-ink mt-2 truncate">⚠︎ Allergeni: {product.allergens}</p>}
       </div>

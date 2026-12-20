@@ -103,6 +103,13 @@ test('participants edit only what they brought; negative stock is rejected', asy
   await assertFails(updateDoc(doc(as('owner'), 'products', 'p1'), { quantity: -1 }));
 });
 
+test('any active member updates only the fill level of an open bottle', async () => {
+  await assertSucceeds(updateDoc(doc(as('guest'), 'products', 'p2'), { fillLevel: 40, lastUpdated: now, updatedBy: 'Guest' }));
+  await assertFails(updateDoc(doc(as('guest'), 'products', 'p2'), { fillLevel: 40, quantity: 1 }));
+  await assertFails(updateDoc(doc(as('guest'), 'products', 'p2'), { fillLevel: 140 }));
+  await assertFails(updateDoc(doc(as('pend'), 'products', 'p2'), { fillLevel: 40 }));
+});
+
 test('only organizers write pantry logs', async () => {
   const log = { partyId: PARTY, date: now, description: 'Prelievo', organizer: 'X' };
   await assertSucceeds(addDoc(collection(as('org'), 'pantry_logs'), log));

@@ -55,10 +55,10 @@ await env.withSecurityRulesDisabled(async ctx => {
   for (const g of ['Famiglia', 'Amici', 'Colleghi']) await setDoc(doc(db, 'groups', `grp-${g}`), { partyId: PARTY, name: g });
   for (const r of ['DJ', 'Barbecue', 'Dolci']) await setDoc(doc(db, 'participant_roles', `role-${r}`), { partyId: PARTY, name: r });
 
-  const P = (id, d) => setDoc(doc(db, 'products', id), { partyId: PARTY, brand: '', code: id, labels: [], allergens: '', alcoholContent: 0, fillLevel: 100, expiryDate: '', imageUrl: '', minQuantity: 2, lastUpdated: ago(5), updatedBy: 'Giulia Bianchi', ...d });
+  const P = (id, d) => setDoc(doc(db, 'products', id), { partyId: PARTY, brand: '', code: id, labels: [], allergens: '', alcoholContent: 0, fillLevel: 100, expiryDate: '', imageUrl: '', minQuantity: 0, lastUpdated: ago(5), updatedBy: 'Giulia Bianchi', ...d });
   await P('birra', { name: 'Birra Ichnusa 33cl', brand: 'Ichnusa', type: 'drink', category: 'Bevanda', quantity: 18, initialQuantity: 24, price: 1.2, broughtBy: marco, labels: ['Alcolico'], alcoholContent: 4.7, minQuantity: 6 });
-  await P('prosecco', { name: 'Prosecco DOC', brand: 'Valdo', type: 'drink', category: 'Bevanda', quantity: 1, initialQuantity: 6, price: 7.5, broughtBy: giulia, labels: ['Alcolico'], alcoholContent: 11, fillLevel: 40, minQuantity: 2 });
-  await P('coca', { name: 'Coca-Cola 1,5 L', type: 'drink', category: 'Bevanda', quantity: 4, initialQuantity: 6, price: 1.9, broughtBy: 'common', labels: ['Analcolico'] });
+  await P('prosecco', { name: 'Prosecco DOC', brand: 'Valdo', type: 'drink', category: 'Bevanda', quantity: 1, initialQuantity: 6, price: 7.5, broughtBy: giulia, labels: ['Alcolico'], alcoholContent: 11, fillLevel: 40 });
+  await P('coca', { name: 'Coca-Cola 1,5 L', type: 'drink', category: 'Bevanda', quantity: 4, initialQuantity: 6, price: 1.9, fillLevel: 15, broughtBy: 'common', labels: ['Analcolico'] });
   await P('acqua', { name: 'Acqua frizzante', type: 'drink', category: 'Bevanda', quantity: 0, initialQuantity: 6, price: 0.4, broughtBy: 'common', labels: ['Analcolico'] });
   await P('pizza', { name: 'Pizza margherita', type: 'food', category: 'Cibo', quantity: 6, initialQuantity: 8, price: 6, broughtBy: sara, allergens: 'glutine, lattosio' });
   await P('patatine', { name: 'Patatine classiche', brand: 'San Carlo', type: 'food', category: 'Snack', quantity: 3, initialQuantity: 5, price: 2.3, broughtBy: sara, labels: ['Vegano'] });

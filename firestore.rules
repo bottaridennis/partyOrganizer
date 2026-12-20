@@ -139,6 +139,13 @@ service cloud.firestore {
              request.resource.data.get('memberStatus', {}).diff(resource.data.get('memberStatus', {})).affectedKeys().difference(removed).size() == 0;
     }
 
+    // During the party anyone can say how full an open bottle is.
+    function isFillLevelOnly() {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['fillLevel', 'lastUpdated', 'updatedBy']) &&
+             request.resource.data.fillLevel is number &&
+             request.resource.data.fillLevel >= 0 && request.resource.data.fillLevel <= 100;
+    }
+
     function isValidProduct(data) {
       return data.keys().hasAll(['partyId', 'name', 'quantity', 'type', 'broughtBy']) &&
              data.partyId is string &&
@@ -269,7 +276,8 @@ service cloud.firestore {
                     request.resource.data.partyId == resource.data.partyId &&
                     (isOrganizerOfParty(resource.data.partyId) ||
                      (resource.data.broughtBy == request.auth.uid &&
-                      (request.resource.data.broughtBy == request.auth.uid || isCommon(request.resource.data.broughtBy))));
+                      (request.resource.data.broughtBy == request.auth.uid || isCommon(request.resource.data.broughtBy))) ||
+                     isFillLevelOnly());
 
       allow delete: if isOrganizerOfParty(resource.data.partyId);
     }

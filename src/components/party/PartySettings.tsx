@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Check, Copy, Crown, LogOut, Plus, RefreshCw, Trash2, UserMinus, X } from 'lucide-react';
+import { Check, Copy, Crown, LogOut, Plus, RefreshCw, ShoppingCart, Trash2, UserMinus, X } from 'lucide-react';
 import { useParty } from '../../lib/party-context';
 import { Button, IconButton } from '../ui/Button';
 import { Field, Input, Select } from '../ui/Field';
@@ -15,7 +15,7 @@ export function PartySettings() {
   const toast = useToast();
   const [name, setName] = useState(party.name);
   const [savingName, setSavingName] = useState(false);
-  const [confirm, setConfirm] = useState<null | 'regen' | 'leave' | 'delete' | { remove: string; name: string }>(null);
+  const [confirm, setConfirm] = useState<null | 'regen' | 'leave' | 'delete' | 'thresholds' | { remove: string; name: string }>(null);
   const [copied, setCopied] = useState(false);
 
   const members = party.members.map(uid => {
@@ -29,6 +29,8 @@ export function PartySettings() {
       status: uid === party.ownerUid ? 'active' : party.memberStatus?.[uid] ?? 'active',
     };
   });
+
+  const withThreshold = data.products.filter(p => (p.minQuantity || 0) > 0).length;
 
   const saveName = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -112,6 +114,19 @@ export function PartySettings() {
           </ul>
         </Card>
 
+        <Card className="p-5 sm:p-6">
+          <h2 className="text-lg font-bold flex items-center gap-2"><ShoppingCart className="w-5 h-5 text-brand" /> Lista della spesa</h2>
+          <p className="text-sm text-ink-2 mt-1">
+            I nuovi prodotti finiscono in lista solo quando sono <strong className="text-ink">esauriti</strong> (avviso a 0).
+            {withThreshold > 0
+              ? <> {withThreshold === 1 ? '1 prodotto ha' : `${withThreshold} prodotti hanno`} ancora un avviso anticipato.</>
+              : ' Tutti i prodotti usano già questa regola.'}
+          </p>
+          {withThreshold > 0 && (
+            <Button className="mt-4" variant="secondary" onClick={() => setConfirm('thresholds')}>Imposta l'avviso a 0 per tutti</Button>
+          )}
+        </Card>
+
         <div className="grid md:grid-cols-3 gap-4">
           <Dictionary title="Categorie" hint="Usate per i prodotti" items={data.categories} onAdd={n => actions.addDictionaryItem('category', n)} onDelete={i => confirmDelete({ type: 'category', id: i.id!, name: i.name })} />
           <Dictionary title="Gruppi" hint="es. Famiglia, Colleghi" items={data.groups} onAdd={n => actions.addDictionaryItem('group', n)} onDelete={i => confirmDelete({ type: 'group', id: i.id!, name: i.name })} />
@@ -142,6 +157,15 @@ export function PartySettings() {
         message="Il codice e il link attuali smetteranno di funzionare. Chi è già nella festa non viene toccato."
         confirmLabel="Genera"
         onConfirm={async () => { await toast.run(() => partyActions.regenerateInviteCode(party.id!), 'Nuovo codice pronto'); }}
+      />
+      <ConfirmDialog
+        open={confirm === 'thresholds'}
+        onClose={() => setConfirm(null)}
+        tone="primary"
+        title="Avviso a 0 per tutti i prodotti?"
+        message={`${withThreshold === 1 ? 'Il prodotto' : `I ${withThreshold} prodotti`} con un avviso anticipato andranno in lista della spesa solo quando saranno finiti.`}
+        confirmLabel="Imposta a 0"
+        onConfirm={async () => { await toast.run(() => actions.resetShoppingThresholds(data.products), 'Avviso impostato a 0 per tutti'); }}
       />
       <ConfirmDialog
         open={confirm === 'leave'}

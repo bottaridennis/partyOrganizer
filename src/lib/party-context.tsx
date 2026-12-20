@@ -21,6 +21,8 @@ export interface PartyContextValue {
   openPartySwitcher: (mode?: 'select' | 'create' | 'join') => void;
   openProductForm: (product?: Product) => void;
   openMovement: (product: Product, type?: 'withdraw' | 'return') => void;
+  /** Quick sheet to say how full an open bottle is. */
+  openFillLevel: (product: Product) => void;
   confirmDelete: (target: DeleteTarget) => void;
 }
 

@@ -90,10 +90,8 @@ export const isAlcoholic = (p: Pick<Product, 'labels'>) => !!p.labels?.includes(
 
 export function isLowStock(p: Product) {
   const min = Number.isFinite(p.minQuantity) ? p.minQuantity : 0;
-  if (p.quantity <= 0) return true;
-  // A single, partly drunk bottle counts as running low.
-  if (p.quantity === 1 && isDrink(p) && (p.fillLevel ?? 100) < 30) return true;
-  return p.quantity <= min;
+  // With the default threshold of 0 a product is listed only once it runs out.
+  return p.quantity <= 0 || p.quantity <= min;
 }
 
 export type ExpiryState = 'expired' | 'soon' | 'ok' | 'none';

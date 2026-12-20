@@ -20,7 +20,7 @@ const readPref = <T,>(key: string, fallback: T): T => {
 };
 
 export function InventoryView({ ownerFilter }: { ownerFilter?: string }) {
-  const { data, isOrganizer, user, navigate, openProductForm, openMovement, confirmDelete } = useParty();
+  const { data, isOrganizer, user, navigate, openProductForm, openMovement, openFillLevel, confirmDelete } = useParty();
   const [search, setSearch] = useState('');
   const [quick, setQuick] = useState<Quick>('all');
   const [category, setCategory] = useState('all');
@@ -181,6 +181,7 @@ export function InventoryView({ ownerFilter }: { ownerFilter?: string }) {
               canDelete={isOrganizer}
               direct={isOrganizer}
               onMove={() => openMovement(p)}
+              onFill={() => openFillLevel(p)}
               onEdit={() => openProductForm(p)}
               onDelete={() => confirmDelete({ type: 'product', id: p.id!, name: p.name })}
             />
