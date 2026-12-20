@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { Bar, BarChart, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import { AlertTriangle, ArrowRight, Bell, CalendarClock, History, Package, Plus, ShoppingCart, Users, Wallet } from 'lucide-react';
+import { AlertTriangle, ArrowRight, Bell, CalendarClock, Gift, History, Package, Plus, ShoppingCart, Users, Wallet, Wine } from 'lucide-react';
+import { Bottle, TONE_TEXT, fillLabel, fillTone } from '../ui/Bottle';
 import { useParty } from '../../lib/party-context';
 import { Button } from '../ui/Button';
 import { Card, EmptyState, ProductThumb, SectionTitle } from '../ui/misc';
@@ -15,7 +16,7 @@ const tooltipStyle = {
 };
 
 export function Dashboard() {
-  const { data, party, profile, isOrganizer, navigate, openProductForm, openMovement } = useParty();
+  const { data, party, profile, user, isOrganizer, navigate, openProductForm, openMovement, openFillLevel } = useParty();
   const { products, participants, logs, requests } = data;
 
   const s = useMemo(() => {
@@ -39,8 +40,11 @@ export function Dashboard() {
     });
     const owners = [...byOwner.entries()].map(([name, spesa]) => ({ name, spesa })).filter(o => o.spesa > 0).sort((a, b) => b.spesa - a.spesa).slice(0, 8);
 
-    return { spend, pieces, low, expiring, alcoholic, soft, food, categories, owners };
-  }, [products, participants]);
+    const openBottles = drinks.filter(p => p.quantity > 0 && (p.fillLevel ?? 100) < 100).sort((a, b) => (a.fillLevel ?? 100) - (b.fillLevel ?? 100));
+    const mine = products.filter(p => p.broughtBy === user.uid);
+
+    return { spend, pieces, low, expiring, alcoholic, soft, food, categories, owners, openBottles, mine };
+  }, [products, participants, user.uid]);
 
   const pendingReq = requests.filter(r => r.status === 'pending' && (isOrganizer || r.userId === profile.uid)).length;
   const pendingMembers = isOrganizer ? party.members.filter(u => party.memberStatus?.[u] === 'pending').length : 0;
@@ -84,6 +88,59 @@ export function Dashboard() {
           {s.expiring.length > 0 && (
             <Alert tone="danger" icon={CalendarClock} onClick={() => navigate('dispensa')} title={s.expiring.length === 1 ? '1 in scadenza o scaduto' : `${s.expiring.length} in scadenza o scaduti`} text={s.expiring.slice(0, 3).map(p => p.name).join(', ')} />
           )}
+        </section>
+      )}
+
+      {/* What matters during the party: open bottles and what I bring */}
+      {products.length > 0 && (
+        <section className="grid lg:grid-cols-2 gap-4">
+          <Card className="p-4 sm:p-5">
+            <SectionTitle icon={Wine} action={<Button size="sm" variant="ghost" onClick={() => navigate('dispensa')}>Bevande <ArrowRight className="w-4 h-4" /></Button>}>Bottiglie aperte</SectionTitle>
+            {s.openBottles.length === 0 ? (
+              <p className="text-sm text-ink-3 py-4">Nessuna bottiglia aperta. Quando ne aprite una, tocca il livello sulla sua scheda in dispensa.</p>
+            ) : (
+              <ul className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                {s.openBottles.slice(0, 6).map(p => {
+                  const lvl = p.fillLevel ?? 100;
+                  return (
+                    <li key={p.id}>
+                      <button onClick={() => openFillLevel(p)} className="w-full h-full flex items-center gap-2.5 p-2.5 rounded-2xl bg-surface-2 hover:bg-surface-3 text-left transition-colors" aria-label={`${p.name}: ${lvl}%. Aggiorna livello`}>
+                        <Bottle level={lvl} height={52} />
+                        <span className="min-w-0">
+                          <span className={cn('block font-display text-2xl font-extrabold tabular leading-none', TONE_TEXT[fillTone(lvl)])}>{lvl}%</span>
+                          <span className="block text-sm font-semibold truncate mt-1">{p.name}</span>
+                          <span className="block text-xs text-ink-3 truncate">{fillLabel(lvl)}{p.quantity > 1 ? ` · +${p.quantity - 1} chiuse` : ''}</span>
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </Card>
+
+          <Card className="p-4 sm:p-5">
+            <SectionTitle icon={Gift} action={s.mine.length > 0 && <Button size="sm" variant="ghost" onClick={() => navigate('dispensa', user.uid)}>Tutti <ArrowRight className="w-4 h-4" /></Button>}>Cosa porti tu</SectionTitle>
+            {s.mine.length === 0 ? (
+              <div className="py-2">
+                <p className="text-sm text-ink-2">Non hai ancora segnato niente. Aggiungi quello che porti: gli altri sapranno cosa manca e non ci saranno doppioni.</p>
+                <Button className="mt-3" size="sm" icon={Plus} onClick={() => openProductForm()}>Aggiungi cosa porto</Button>
+              </div>
+            ) : (
+              <ul className="divide-y divide-line">
+                {s.mine.slice(0, 5).map(p => (
+                  <li key={p.id} className="flex items-center gap-3 py-2">
+                    <ProductThumb src={p.imageUrl} drink={isDrink(p)} size={36} className="rounded-xl" />
+                    <span className="flex-1 min-w-0 font-semibold truncate">{p.name}</span>
+                    <span className="text-sm font-bold tabular text-ink-2">{p.quantity} pz</span>
+                  </li>
+                ))}
+                <li className="pt-3">
+                  <Button size="sm" variant="secondary" icon={Plus} onClick={() => openProductForm()}>Aggiungi altro</Button>
+                </li>
+              </ul>
+            )}
+          </Card>
         </section>
       )}
 

@@ -8,6 +8,7 @@ import { ShoppingList } from './components/inventory/ShoppingList';
 import { RequestsView } from './components/inventory/RequestsView';
 import { ProductForm } from './components/inventory/ProductForm';
 import { ProductMovementModal } from './components/inventory/ProductMovementModal';
+import { FillLevelSheet } from './components/inventory/FillLevelSheet';
 import { ParticipantsView } from './components/employees/ParticipantsView';
 import { ContributionsView } from './components/employees/ContributionsView';
 import { LogsView } from './components/logs/LogsView';
@@ -48,6 +49,7 @@ export default function App() {
   const [switcher, setSwitcher] = useState<{ open: boolean; mode: SwitcherMode; code?: string }>({ open: false, mode: 'select' });
   const [productForm, setProductForm] = useState<{ open: boolean; product?: Product; key: number }>({ open: false, key: 0 });
   const [movement, setMovement] = useState<{ product: Product; type: 'withdraw' | 'return' } | null>(null);
+  const [fillFor, setFillFor] = useState<string | null>(null);
   const [deleting, setDeleting] = useState<DeleteTarget | null>(null);
 
   const party = parties.find(p => p.id === profile?.partyId);
@@ -183,6 +185,7 @@ export default function App() {
     openPartySwitcher,
     openProductForm: product => setProductForm(f => ({ open: true, product, key: f.key + 1 })),
     openMovement: (product, type = 'withdraw') => setMovement({ product, type }),
+    openFillLevel: product => setFillFor(product.id ?? null),
     confirmDelete: setDeleting,
   };
 
@@ -202,6 +205,7 @@ export default function App() {
 
   // Keep the movement dialog in sync with live quantities.
   const liveMovementProduct = movement && (data.products.find(p => p.id === movement.product.id) || movement.product);
+  const fillProduct = fillFor ? data.products.find(p => p.id === fillFor) : undefined;
 
   return (
     <PartyProvider value={ctx}>
@@ -217,6 +221,7 @@ export default function App() {
 
       {productForm.open && <ProductForm key={productForm.key} open onClose={() => setProductForm(f => ({ ...f, open: false }))} product={productForm.product} />}
       {liveMovementProduct && <ProductMovementModal key={liveMovementProduct.id} product={liveMovementProduct} initialType={movement!.type} onClose={() => setMovement(null)} />}
+      {fillProduct && <FillLevelSheet key={fillProduct.id} product={fillProduct} onClose={() => setFillFor(null)} />}
       <ConfirmDialog
         open={!!deleting}
         onClose={() => setDeleting(null)}

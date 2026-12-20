@@ -78,6 +78,52 @@ export function usePantryActions(userProfile: UserProfile | null, isOrganizer: b
     await logAudit(profile, 'update', 'product', id!, product.name, `Aggiornato ${product.name}`);
   };
 
+  /** How full the open bottle is. Any active member may change it. */
+  const setFillLevel = async (product: Product, level: number) => {
+    const { profile } = requireParty();
+    const fillLevel = Math.round(Math.max(0, Math.min(100, level)));
+    await updateDoc(doc(db, 'products', product.id!), { fillLevel, lastUpdated: now(), updatedBy: profile.displayName });
+    await logAudit(profile, 'update', 'product', product.id!, product.name, `Livello di ${product.name} al ${fillLevel}%`);
+  };
+
+  /**
+   * The open bottle is finished: one bottle less, and the next one starts full.
+   * Participants file a request like any other withdrawal.
+   */
+  const finishBottle = async (product: Product, participantId: string): Promise<'done' | 'requested'> => {
+    const { partyId, profile } = requireParty();
+    assertStock(product, 'withdraw', 1);
+    if (!isOrganizer) return handleProductMovement(product, { type: 'withdraw', quantity: 1, participantId, notes: `Finita una bottiglia di ${product.name}` });
+
+    const left = product.quantity - 1;
+    const batch = writeBatch(db);
+    batch.update(doc(db, 'products', product.id!), { quantity: increment(-1), fillLevel: left > 0 ? 100 : 0, lastUpdated: now(), updatedBy: profile.displayName });
+    batch.set(doc(collection(db, 'pantry_logs')), cleanObject({
+      partyId,
+      date: now(),
+      description: `Finita una bottiglia di ${product.name}`,
+      organizer: profile.displayName,
+      participantId,
+      productsUsed: [{ productId: product.id!, productName: product.name, quantity: 1, type: 'withdraw' }],
+    }));
+    await batch.commit();
+    await logAudit(profile, 'move', 'product', product.id!, product.name, `Finita una bottiglia di ${product.name}`);
+    return 'done';
+  };
+
+  /** Organizers only: products go on the shopping list only once they run out. */
+  const resetShoppingThresholds = async (products: Product[]) => {
+    const { profile } = requireParty();
+    const targets = products.filter(p => p.id && (p.minQuantity || 0) > 0);
+    for (let i = 0; i < targets.length; i += 400) {
+      const batch = writeBatch(db);
+      targets.slice(i, i + 400).forEach(p => batch.update(doc(db, 'products', p.id!), { minQuantity: 0, lastUpdated: now(), updatedBy: profile.displayName }));
+      await batch.commit();
+    }
+    await logAudit(profile, 'update', 'product', 'batch', 'Lista della spesa', `Avviso lista spesa azzerato su ${targets.length} prodotti`);
+    return targets.length;
+  };
+
   /** Organizers move stock directly; everyone else files a request. */
   const handleProductMovement = async (product: Product, data: MovementInput): Promise<'done' | 'requested'> => {
     const { partyId, profile } = requireParty();
@@ -243,6 +289,9 @@ export function usePantryActions(userProfile: UserProfile | null, isOrganizer: b
   return {
     addProduct,
     updateProduct,
+    setFillLevel,
+    finishBottle,
+    resetShoppingThresholds,
     handleProductMovement,
     addPantryLog,
     approveRequest,
