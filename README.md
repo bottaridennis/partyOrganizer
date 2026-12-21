@@ -62,11 +62,11 @@ Ogni push su `main` pubblica su GitHub Pages (`.github/workflows/deploy.yml`). C
 
 ### Regole Firestore
 
-L'app usa il database Firestore **`party-pantry`** (non quello predefinito). `firebase.json` punta già lì e `.firebaserc` imposta il progetto, quindi dopo ogni modifica a `firestore.rules` basta:
+L'app usa il database Firestore **`party-pantry`** (non quello predefinito) e `firebase.json` punta già lì. L'ID del progetto non è nel repository (sta nei secret di GitHub, come `VITE_FIREBASE_PROJECT_ID`): passalo a mano dopo ogni modifica a `firestore.rules`:
 
 ```bash
 npx firebase login
-npm run deploy:rules
+npm run deploy:rules -- --project <id-progetto>
 ```
 
 Le regole non si pubblicano da sole con il push su `main`: se non lo fai, in produzione restano quelle vecchie.
