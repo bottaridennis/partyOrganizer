@@ -18,7 +18,7 @@ const PRESETS = [
 
 /** Quick "how full is the open bottle?" sheet, built for one thumb at the party. */
 export function FillLevelSheet({ product, onClose }: { product: Product; onClose: () => void }) {
-  const { actions, isOrganizer, me } = useParty();
+  const { actions, me } = useParty();
   const toast = useToast();
   const [level, setLevel] = useState(product.fillLevel ?? 100);
   const [busy, setBusy] = useState<'save' | 'finish' | null>(null);
@@ -33,13 +33,10 @@ export function FillLevelSheet({ product, onClose }: { product: Product; onClose
 
   const finish = async () => {
     setBusy('finish');
-    const outcome = { result: 'done' as 'done' | 'requested' };
-    const ok = await toast.run(async () => {
-      outcome.result = await actions.finishBottle(product, me?.id || 'GENERAL');
-    });
+    const ok = await toast.run(() => actions.finishBottle(product, me?.id || 'GENERAL'));
     setBusy(null);
     if (ok) {
-      toast.success(outcome.result === 'requested' ? 'Richiesta inviata: un organizzatore toglierà la bottiglia' : product.quantity > 1 ? `Bottiglia finita: ne restano ${product.quantity - 1}, la prossima è piena` : `${product.name} è finito: lo trovi nella lista della spesa`);
+      toast.success(product.quantity > 1 ? `Bottiglia finita: ne restano ${product.quantity - 1}, la prossima è piena` : `${product.name} è finito: lo trovi nella lista della spesa`);
       onClose();
     }
   };
@@ -109,9 +106,7 @@ export function FillLevelSheet({ product, onClose }: { product: Product; onClose
           <span className="flex-1 min-w-0">
             <span className="block font-bold">Bottiglia finita</span>
             <span className="block text-sm opacity-80">
-              {isOrganizer
-                ? product.quantity > 1 ? `Toglie 1 bottiglia (ne restano ${product.quantity - 1}) e apre la prossima piena` : 'Era l\'ultima: finisce nella lista della spesa'
-                : 'Chiede a un organizzatore di togliere 1 bottiglia'}
+              {product.quantity > 1 ? `Toglie 1 bottiglia (ne restano ${product.quantity - 1}) e apre la prossima piena` : 'Era l\'ultima: finisce nella lista della spesa'}
             </span>
           </span>
         </button>

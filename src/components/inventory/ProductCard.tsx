@@ -163,7 +163,7 @@ export function ProductCard({ product, ownerName, viewMode, canManage, canDelete
         </p>
         <button onClick={onMove} className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl bg-brand-soft text-brand-soft-ink text-sm font-bold hover:brightness-95 active:scale-95 transition-all">
           <ArrowLeftRight className="w-4 h-4" />
-          {direct ? 'Movimento' : 'Richiedi'}
+          {direct ? 'Movimento' : 'Prendi'}
         </button>
       </div>
     </article>

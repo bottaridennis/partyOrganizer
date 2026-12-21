@@ -38,20 +38,22 @@ export function ProductMovementModal({ product, onClose, initialType = 'withdraw
   };
 
   const verb = type === 'withdraw' ? 'Preleva' : 'Rifornisci';
+  // Participants take stock directly; adding stock needs an organizer.
+  const direct = isOrganizer || type === 'withdraw';
 
   return (
     <Modal
       open
       onClose={onClose}
       size="sm"
-      title={isOrganizer ? 'Movimento' : 'Richiedi movimento'}
+      title={type === 'withdraw' ? 'Prendi dalla dispensa' : direct ? 'Aggiungi alla dispensa' : 'Chiedi di aggiungere'}
       icon={<ProductThumb src={product.imageUrl} drink={isDrink(product)} size={48} />}
       description={<><span className="font-semibold text-ink">{product.name}</span> · {product.quantity} disponibili</>}
       footer={
         <>
           <Button variant="secondary" onClick={onClose}>Annulla</Button>
           <Button type="submit" form="move-form" variant={type === 'withdraw' ? 'accent' : 'primary'} loading={saving} disabled={tooMany || quantity <= 0}>
-            {isOrganizer ? `${verb} ${quantity}` : 'Invia richiesta'}
+            {direct ? `${verb} ${quantity}` : 'Invia richiesta'}
           </Button>
         </>
       }
@@ -88,10 +90,10 @@ export function ProductMovementModal({ product, onClose, initialType = 'withdraw
         <Field label="Nota" htmlFor="m-notes" optional>
           <Textarea id="m-notes" rows={2} maxLength={300} className="min-h-0" placeholder={type === 'withdraw' ? 'es. per il brindisi delle 23' : 'es. comprate al supermercato'} value={notes} onChange={e => setNotes(e.target.value)} />
         </Field>
-        {!isOrganizer && (
+        {!direct && (
           <p className="flex gap-2 text-sm text-ink-2 p-3 rounded-xl bg-info-soft">
             <Info className="w-4 h-4 mt-0.5 shrink-0 text-info-soft-ink" />
-            Un organizzatore riceverà la richiesta: la quantità cambia quando la approva.
+            Aggiungere scorte cambia le spese della festa: un organizzatore riceverà la richiesta e la quantità cambia quando la approva.
           </p>
         )}
       </form>

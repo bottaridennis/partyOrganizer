@@ -88,12 +88,10 @@ export function usePantryActions(userProfile: UserProfile | null, isOrganizer: b
 
   /**
    * The open bottle is finished: one bottle less, and the next one starts full.
-   * Participants file a request like any other withdrawal.
    */
-  const finishBottle = async (product: Product, participantId: string): Promise<'done' | 'requested'> => {
+  const finishBottle = async (product: Product, participantId: string) => {
     const { partyId, profile } = requireParty();
     assertStock(product, 'withdraw', 1);
-    if (!isOrganizer) return handleProductMovement(product, { type: 'withdraw', quantity: 1, participantId, notes: `Finita una bottiglia di ${product.name}` });
 
     const left = product.quantity - 1;
     const batch = writeBatch(db);
@@ -124,12 +122,15 @@ export function usePantryActions(userProfile: UserProfile | null, isOrganizer: b
     return targets.length;
   };
 
-  /** Organizers move stock directly; everyone else files a request. */
+  /**
+   * Everyone takes stock directly. Adding stock changes the party's spending,
+   * so participants file a request for that and an organizer approves it.
+   */
   const handleProductMovement = async (product: Product, data: MovementInput): Promise<'done' | 'requested'> => {
     const { partyId, profile } = requireParty();
     assertStock(product, data.type, data.quantity);
 
-    if (!isOrganizer) {
+    if (!isOrganizer && data.type === 'return') {
       await addDoc(collection(db, 'product_requests'), cleanObject({
         partyId,
         userId: profile.uid,
@@ -165,7 +166,6 @@ export function usePantryActions(userProfile: UserProfile | null, isOrganizer: b
 
     await logAudit(profile, 'move', 'product', product.id!, product.name,
       `${data.type === 'withdraw' ? 'Prelevati' : 'Aggiunti'} ${data.quantity} pz per ${participantName(data.participantId)}`);
-    return 'done';
   };
 
   /** Multi-product movement registered by an organizer. Updates stock atomically. */
