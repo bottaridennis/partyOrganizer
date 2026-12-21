@@ -69,4 +69,11 @@ npx firebase login
 npm run deploy:rules -- --project <id-progetto>
 ```
 
-Le regole non si pubblicano da sole con il push su `main`: se non lo fai, in produzione restano quelle vecchie.
+**Pubblicazione automatica.** `.github/workflows/deploy-rules.yml` pubblica le regole a ogni push su `main` che modifica `firestore.rules` o `firebase.json`, oppure a mano da **Actions → Deploy Firestore rules → Run workflow**. Servono due secret del repository:
+
+| Secret | Valore |
+| --- | --- |
+| `VITE_FIREBASE_PROJECT_ID` | l'ID del progetto (già usato per la build del sito) |
+| `FIREBASE_SERVICE_ACCOUNT` | il file JSON della chiave di un account di servizio con i ruoli *Amministratore regole Firebase* e *Consumer di Service Usage* |
+
+Senza `FIREBASE_SERVICE_ACCOUNT` il workflow mostra solo un avviso e le regole restano da pubblicare a mano.

@@ -24,7 +24,7 @@ jobs:
     steps:
       - name: Skip when the service account secret is missing
         if: env.HAS_KEY != 'true'
-        run: echo "::warning::Secret FIREBASE_SERVICE_ACCOUNT mancante: regole non pubblicate."
+        run: 'echo "::warning::Secret FIREBASE_SERVICE_ACCOUNT mancante, regole non pubblicate."'
 
       - name: Checkout
         if: env.HAS_KEY == 'true'
