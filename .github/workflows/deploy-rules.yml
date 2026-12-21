@@ -1,0 +1,43 @@
+name: Deploy Firestore rules
+
+# Publishes firestore.rules to the "party-pantry" database whenever the rules
+# change on main. Needs two repository secrets:
+#   VITE_FIREBASE_PROJECT_ID   (already used by the site build)
+#   FIREBASE_SERVICE_ACCOUNT   (JSON key of a service account allowed to edit rules)
+on:
+  push:
+    branches: [ main ]
+    paths: [ firestore.rules, firebase.json ]
+  workflow_dispatch:
+
+concurrency:
+  group: firestore-rules
+  cancel-in-progress: false
+
+jobs:
+  deploy-rules:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      HAS_KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT != '' }}
+    steps:
+      - name: Skip when the service account secret is missing
+        if: env.HAS_KEY != 'true'
+        run: echo "::warning::Secret FIREBASE_SERVICE_ACCOUNT mancante: regole non pubblicate."
+
+      - name: Checkout
+        if: env.HAS_KEY == 'true'
+        uses: actions/checkout@v4
+
+      - name: Authenticate to Google Cloud
+        if: env.HAS_KEY == 'true'
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+
+      - name: Deploy rules
+        if: env.HAS_KEY == 'true'
+        run: npx --yes firebase-tools@14 deploy --only firestore:rules --project "$PROJECT_ID" --non-interactive
+        env:
+          PROJECT_ID: ${{ secrets.VITE_FIREBASE_PROJECT_ID }}
