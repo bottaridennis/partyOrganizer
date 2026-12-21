@@ -97,23 +97,44 @@ test('the old "consumable" product type is rejected', async () => {
   await assertFails(updateDoc(doc(as('owner'), 'products', 'p1'), { type: 'consumable' }));
 });
 
-test('participants edit only what they brought; negative stock is rejected', async () => {
+test('participants edit only what they brought (others\' stock only goes down); negative stock is rejected', async () => {
   await assertSucceeds(updateDoc(doc(as('guest'), 'products', 'p1'), { quantity: 4 }));
-  await assertFails(updateDoc(doc(as('guest'), 'products', 'p2'), { quantity: 0 }));
+  await assertFails(updateDoc(doc(as('guest'), 'products', 'p2'), { quantity: 5 }));
+  await assertFails(updateDoc(doc(as('guest'), 'products', 'p2'), { name: 'Altro' }));
   await assertFails(updateDoc(doc(as('owner'), 'products', 'p1'), { quantity: -1 }));
 });
 
 test('any active member updates only the fill level of an open bottle', async () => {
   await assertSucceeds(updateDoc(doc(as('guest'), 'products', 'p2'), { fillLevel: 40, lastUpdated: now, updatedBy: 'Guest' }));
-  await assertFails(updateDoc(doc(as('guest'), 'products', 'p2'), { fillLevel: 40, quantity: 1 }));
+  await assertFails(updateDoc(doc(as('guest'), 'products', 'p2'), { fillLevel: 40, quantity: 3 }));
+  await assertFails(updateDoc(doc(as('guest'), 'products', 'p2'), { fillLevel: 40, price: 1 }));
   await assertFails(updateDoc(doc(as('guest'), 'products', 'p2'), { fillLevel: 140 }));
   await assertFails(updateDoc(doc(as('pend'), 'products', 'p2'), { fillLevel: 40 }));
 });
 
-test('only organizers write pantry logs', async () => {
+test('only organizers write free-form pantry logs', async () => {
   const log = { partyId: PARTY, date: now, description: 'Prelievo', organizer: 'X' };
   await assertSucceeds(addDoc(collection(as('org'), 'pantry_logs'), log));
   await assertFails(addDoc(collection(as('guest'), 'pantry_logs'), log));
+});
+
+const withdrawal = (db, qty, newQty, logQty = qty) => {
+  const b = writeBatch(db);
+  b.update(doc(db, 'products', 'p2'), { quantity: newQty, lastUpdated: now, updatedBy: 'Guest' });
+  b.set(doc(collection(db, 'pantry_logs')), {
+    partyId: PARTY, date: now, description: 'Prelievo', organizer: 'Guest', participantId: 'x',
+    productsUsed: [{ productId: 'p2', productName: 'Pizza', quantity: logQty, type: 'withdraw' }],
+  });
+  return b.commit();
+};
+
+test('participants take stock directly, logged, but never add or overdraw', async () => {
+  await assertSucceeds(withdrawal(as('guest'), 1, 1));
+  await assertFails(withdrawal(as('guest'), 1, 0, 2)); // log says 2, stock drops by 1
+  await assertFails(withdrawal(as('guest'), 5, -4));
+  await assertFails(updateDoc(doc(as('guest'), 'products', 'p2'), { quantity: 3 }));
+  await assertFails(updateDoc(doc(as('guest'), 'products', 'p2'), { quantity: 0, name: 'Altro' }));
+  await assertFails(withdrawal(as('pend'), 1, 0));
 });
 
 test('requests: created pending by the author, withdrawn by them, handled by organizers', async () => {

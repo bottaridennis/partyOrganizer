@@ -146,6 +146,28 @@ service cloud.firestore {
              request.resource.data.fillLevel >= 0 && request.resource.data.fillLevel <= 100;
     }
 
+    // Any active member takes stock directly: the quantity can only go down.
+    function isWithdrawalOnly() {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['quantity', 'fillLevel', 'lastUpdated', 'updatedBy']) &&
+             request.resource.data.quantity is number &&
+             request.resource.data.quantity >= 0 &&
+             request.resource.data.quantity < resource.data.quantity &&
+             (!('fillLevel' in request.resource.data) ||
+              (request.resource.data.fillLevel >= 0 && request.resource.data.fillLevel <= 100));
+    }
+
+    // A member's own withdrawal log: one product, and the stock really drops
+    // by that amount in the same batch.
+    function isSelfWithdrawalLog(data) {
+      return isActiveMember(data.partyId) &&
+             data.productsUsed is list && data.productsUsed.size() == 1 &&
+             data.productsUsed[0].type == 'withdraw' &&
+             data.productsUsed[0].quantity is int && data.productsUsed[0].quantity > 0 &&
+             get(/databases/$(database)/documents/products/$(data.productsUsed[0].productId)).data.partyId == data.partyId &&
+             getAfter(/databases/$(database)/documents/products/$(data.productsUsed[0].productId)).data.quantity ==
+               get(/databases/$(database)/documents/products/$(data.productsUsed[0].productId)).data.quantity - data.productsUsed[0].quantity;
+    }
+
     function isValidProduct(data) {
       return data.keys().hasAll(['partyId', 'name', 'quantity', 'type', 'broughtBy']) &&
              data.partyId is string &&
@@ -277,14 +299,16 @@ service cloud.firestore {
                     (isOrganizerOfParty(resource.data.partyId) ||
                      (resource.data.broughtBy == request.auth.uid &&
                       (request.resource.data.broughtBy == request.auth.uid || isCommon(request.resource.data.broughtBy))) ||
-                     isFillLevelOnly());
+                     isFillLevelOnly() ||
+                     isWithdrawalOnly());
 
       allow delete: if isOrganizerOfParty(resource.data.partyId);
     }
 
     match /pantry_logs/{logId} {
       allow read: if isMemberOfParty(resource.data.partyId);
-      allow create: if isOrganizerOfParty(request.resource.data.partyId) && isValidLog(request.resource.data);
+      allow create: if isValidLog(request.resource.data) &&
+                      (isOrganizerOfParty(request.resource.data.partyId) || isSelfWithdrawalLog(request.resource.data));
       allow update, delete: if isOrganizerOfParty(resource.data.partyId);
     }
 
