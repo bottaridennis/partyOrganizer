@@ -60,4 +60,20 @@ npm run test:rules
 
 Ogni push su `main` pubblica su GitHub Pages (`.github/workflows/deploy.yml`). Crea i secret `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_APP_ID`, `VITE_FIREBASE_FIRESTORE_DATABASE_ID` in **Settings → Secrets and variables → Actions**, e abilita Pages sul ramo `gh-pages`.
 
-> **Ricorda di pubblicare le nuove regole:** `npx firebase deploy --only firestore:rules --project <id-progetto>`. Senza questo passaggio la falla sui ruoli resta aperta in produzione.
+### Regole Firestore
+
+L'app usa il database Firestore **`party-pantry`** (non quello predefinito) e `firebase.json` punta già lì. L'ID del progetto non è nel repository (sta nei secret di GitHub, come `VITE_FIREBASE_PROJECT_ID`): passalo a mano dopo ogni modifica a `firestore.rules`:
+
+```bash
+npx firebase login
+npm run deploy:rules -- --project <id-progetto>
+```
+
+**Pubblicazione automatica.** `.github/workflows/deploy-rules.yml` pubblica le regole a ogni push su `main` che modifica `firestore.rules` o `firebase.json`, oppure a mano da **Actions → Deploy Firestore rules → Run workflow**. Servono due secret del repository:
+
+| Secret | Valore |
+| --- | --- |
+| `VITE_FIREBASE_PROJECT_ID` | l'ID del progetto (già usato per la build del sito) |
+| `FIREBASE_SERVICE_ACCOUNT` | il file JSON della chiave di un account di servizio con i ruoli *Amministratore regole Firebase* e *Consumer di Service Usage* |
+
+Senza `FIREBASE_SERVICE_ACCOUNT` il workflow mostra solo un avviso e le regole restano da pubblicare a mano.

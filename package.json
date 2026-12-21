@@ -12,6 +12,7 @@
     "emulators": "firebase emulators:start --project demo-partypantry",
     "dev:emulator": "VITE_USE_EMULATOR=true vite --port=3000 --host=0.0.0.0",
     "test:rules": "firebase emulators:exec --only firestore --project demo-partypantry 'node --test tests/*.test.mjs'",
+    "deploy:rules": "firebase deploy --only firestore:rules",
     "seed:emulator": "node scripts/seed-emulator.mjs"
   },
   "dependencies": {
